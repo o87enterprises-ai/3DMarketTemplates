@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:shop": "tsc -b && vite build --mode shop --outDir dist-shop",
+    "ship:shop": "npm run build:shop && node scripts/prep-shop.mjs && wrangler pages deploy dist-shop --project-name nb-shop --branch main"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

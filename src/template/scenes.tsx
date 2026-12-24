@@ -12,6 +12,7 @@ import {
 } from './components'
 import { useAppStore } from './store'
 import type { District } from './types'
+import { NaturalBeautyStorefront } from './NaturalBeautyStorefront'
 
 export function MarketplaceScene() {
   return (
@@ -62,6 +63,10 @@ export function StorefrontScene() {
       />
     </group>
   )
+}
+
+export function NaturalBeautyScene() {
+  return <NaturalBeautyStorefront />
 }
 
 function BrandDistrict({ district }: { district: District }) {

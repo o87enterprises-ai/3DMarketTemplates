@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
+  <g fill="#d6b676">
+    <path d="M48 28h76l112 198V28h68v300h-74L114 128v200H48V28z"/>
+    <path d="M340 28h112c58 0 100 30 100 82 0 36-20 64-50 77 36 13 58 41 58 80 0 45-36 69-96 69H340V28zm66 58v58h40c21 0 36-10 36-29s-15-29-36-29h-40zm0 114v66h44c24 0 41-12 41-33s-17-33-41-33h-44z"/>
+    <path d="M340 28c19 45 58 72 104 87-46-6-82 9-104 44V28z" fill="#221910"/>
+  </g>
+  <text x="320" y="394" text-anchor="middle" font-family="Montserrat, Arial, Helvetica, sans-serif" font-weight="800" font-size="64" letter-spacing="6" fill="#d6b676">NATURAL BEAUTY</text>
+</svg>

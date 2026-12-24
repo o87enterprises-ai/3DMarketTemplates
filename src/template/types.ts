@@ -1,4 +1,4 @@
-export type TemplateId = 'marketplace' | 'storefront' | 'openworld'
+export type TemplateId = 'marketplace' | 'storefront' | 'openworld' | 'naturalbeauty'
 
 export type SortMode = 'featured' | 'price-asc' | 'name'
 

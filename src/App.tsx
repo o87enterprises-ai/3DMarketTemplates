@@ -10,24 +10,25 @@ import { Suspense, useState } from 'react'
 import * as THREE from 'three'
 import {
   MarketplaceScene,
+  NaturalBeautyScene,
   OpenWorldScene,
   StorefrontScene,
 } from './template/scenes'
 import { useAppStore } from './template/store'
 import type { TemplateId } from './template/types'
 import { xrStore } from './template/xr'
+import { NaturalBeautyOverlay } from './template/NaturalBeautyOverlay'
 
 function XRRig() {
   const [position, setPosition] = useState(() => new THREE.Vector3())
-
+  const light = useAppStore((state) => state.template === 'naturalbeauty')
   return (
     <>
       <XROrigin position={position} />
-
       <TeleportTarget onTeleport={setPosition}>
         <mesh rotation-x={-Math.PI / 2} position={[0, -0.02, 0]} receiveShadow>
           <planeGeometry args={[80, 80]} />
-          <meshStandardMaterial color="#05070c" />
+          <meshStandardMaterial color={light ? '#e4dbcd' : '#05070c'} />
         </mesh>
       </TeleportTarget>
     </>
@@ -38,12 +39,14 @@ function TemplateScene() {
   const template = useAppStore((state) => state.template)
   if (template === 'storefront') return <StorefrontScene />
   if (template === 'openworld') return <OpenWorldScene />
+  if (template === 'naturalbeauty') return <NaturalBeautyScene />
   return <MarketplaceScene />
 }
 
 const TEMPLATES: { id: TemplateId; label: string }[] = [
   { id: 'marketplace', label: 'Marketplace' },
   { id: 'storefront', label: 'Storefront' },
+  { id: 'naturalbeauty', label: 'Natural Beauty' },
   { id: 'openworld', label: 'Open World' },
 ]
 
@@ -53,10 +56,9 @@ export default function App() {
   const cartCount = useAppStore((state) => state.cart.length)
 
   return (
-    <div className="app">
+    <div className={import.meta.env.VITE_SHOP ? 'app nb shop' : template === 'naturalbeauty' ? 'app nb' : 'app'}>
       <header className="hud">
         <strong>XR Marketplace Templates</strong>
-
         <nav>
           {TEMPLATES.map((item) => (
             <button
@@ -68,7 +70,6 @@ export default function App() {
             </button>
           ))}
         </nav>
-
         <div className="xr-actions">
           <button onClick={() => xrStore.enterVR()}>Enter VR</button>
           <button onClick={() => xrStore.enterAR()}>Enter AR</button>
@@ -79,7 +80,7 @@ export default function App() {
       <Canvas
         shadows
         dpr={[1, 1.75]}
-        camera={{ position: [0, 1.6, 4.2], fov: 50 }}
+        camera={{ position: [0, 1.65, 8.5], fov: 50 }}
         gl={{ antialias: true }}
         events={noEvents}
       >
@@ -99,8 +100,10 @@ export default function App() {
         </XR>
       </Canvas>
 
+      {template === 'naturalbeauty' && <NaturalBeautyOverlay />}
+
       <footer className="hint">
-        Desktop: drag to orbit · Headset: Enter VR / Enter AR · IWER emulator: Win+Alt+E
+        Natural Beauty: scroll to walk up · click a product once inside · drag to look around · R to reset · Esc to exit
       </footer>
     </div>
   )

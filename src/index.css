@@ -20,10 +20,7 @@ html, body, #root {
   overflow: hidden;
 }
 
-.app canvas {
-  position: absolute;
-  inset: 0;
-}
+.app canvas { position: absolute; inset: 0; }
 
 .hud {
   position: absolute;
@@ -83,3 +80,45 @@ html, body, #root {
   color: #94a3b8;
   margin-left: 4px;
 }
+
+/* ---------------- Natural Beauty overlay ---------------- */
+
+/* Natural Beauty: same look and motion as the brand site */
+.nb-overlay { position: fixed; inset: 0; z-index: 5; pointer-events: none; font-family: Montserrat, 'Helvetica Neue', Arial, sans-serif; color: #0e0e0e; --ease: cubic-bezier(.2,.8,.2,1); }
+.nb-overlay button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; pointer-events: auto; transition: transform .4s var(--ease), background .3s, opacity .3s; }
+.nb-overlay button:hover { transform: translateY(-2px); }
+.nb-curtain { position: fixed; inset: 0; background: #efe9e1; animation: nb-curtain .7s ease-out forwards; }
+@keyframes nb-curtain { from { opacity: 1 } to { opacity: 0 } }
+@keyframes nb-rise { from { opacity: 0; transform: translateY(calc(-46% + 40px)) } }
+@keyframes nb-bump { 40% { transform: scale(1.4) } }
+.nb-hint { position: absolute; left: 50%; bottom: 3.5vh; transform: translateX(-50%); white-space: nowrap; font-size: 10px; font-weight: 600; letter-spacing: .32em; text-transform: uppercase; color: #5c5852; }
+.nb-overlay .nb-back, .nb-overlay .nb-bag { position: absolute; top: 74px; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 99px; background: rgba(239,233,225,.75); backdrop-filter: blur(14px); border: 1px solid rgba(14,14,14,.12); font-size: 11px; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; }
+.nb-overlay .nb-enter { position: absolute; left: 50%; bottom: calc(3.5vh + 30px); translate: -50% 0; min-height: 52px; padding: 0 34px; border-radius: 99px; background: #0e0e0e; color: #efe9e1; font-size: 11px; font-weight: 700; letter-spacing: .26em; text-transform: uppercase; }
+.nb-back { left: clamp(14px, 4vw, 70px); }
+.nb-bag { right: clamp(14px, 4vw, 70px); }
+.nb-bag b { display: inline-grid; place-items: center; min-width: 22px; height: 22px; border-radius: 99px; background: #0e0e0e; color: #efe9e1; letter-spacing: 0; animation: nb-bump .5s var(--ease); }
+.nb-card { position: absolute; left: clamp(14px, 4vw, 70px); top: 52%; transform: translateY(-46%); width: min(400px, 40vw); max-height: 68svh; overflow: auto; padding: 30px; pointer-events: auto; background: rgba(239,233,225,.72); backdrop-filter: blur(20px); border: 1px solid rgba(14,14,14,.12); border-radius: 4px; animation: nb-rise .8s var(--ease) .15s backwards; }
+.nb-card small { font-size: 10px; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; color: #5c5852; }
+.nb-card h2 { margin: 10px 0 8px; font-size: clamp(1.3rem, 2.2vw, 2rem); line-height: 1.1; }
+.nb-price { margin: 0 0 16px; font-weight: 600; letter-spacing: .14em; }
+.nb-card ul { margin: 0 0 22px; padding-left: 16px; font-size: 13px; line-height: 1.7; color: #2b2825; }
+.nb-overlay .nb-solid { width: 100%; min-height: 52px; border-radius: 99px; background: #0e0e0e; color: #efe9e1; font-size: 11px; font-weight: 700; letter-spacing: .26em; text-transform: uppercase; }
+.nb-overlay .nb-link { display: block; margin: 14px auto 0; font-size: 11px; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; opacity: .65; }
+.nb-line { display: grid; grid-template-columns: 48px 1fr auto; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(14,14,14,.14); }
+.nb-line img { width: 48px; height: 48px; object-fit: cover; border-radius: 50%; }
+.nb-line h4 { margin: 0 0 6px; font-size: 13px; }
+.nb-qty { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; }
+.nb-overlay .nb-qty button { width: 40px; height: 28px; border: 1px solid rgba(14,14,14,.2); border-radius: 99px; }
+.nb-total { display: flex; justify-content: space-between; padding: 14px 0 20px; font-size: 18px; font-weight: 700; }
+@media (max-aspect-ratio: 9/10) { .nb-card { top: auto; bottom: 14px; transform: none; animation: none; width: auto; right: 14px; left: 14px; max-height: 46svh; padding: 20px; } }
+
+/* light chrome while the Natural Beauty template is open */
+.app.nb .hud { color: #0e0e0e; background: none; }
+.app.nb .hud button { background: rgba(239,233,225,.8); color: #0e0e0e; border-color: rgba(14,14,14,.14); }
+.app.nb .hud button.active { background: #0e0e0e; color: #efe9e1; }
+.app.nb .hud span { color: #0e0e0e; }
+.app.nb .hint { display: none; }
+
+/* shop-only build: no template switcher */
+.app.shop .hud { display: none; }
+.app.shop .nb-back, .app.shop .nb-bag { top: 20px; }
