@@ -37,8 +37,10 @@ export function fly(target: 0 | 1) {
   if (useAppStore.getState().naturalInside !== !!target) useAppStore.setState({ naturalInside: !!target })
 }
 
-const ROW_Y = [2.2, 1.58, 0.96]
-const COL_X = [-1.36, -0.68, 0, 0.68, 1.36]
+/** shelf layout: 5 across on wide screens, 3 across on phones; `width` is what must stay in frame */
+const WIDE = { cols: [-1.36, -0.68, 0, 0.68, 1.36], rows: [2.2, 1.58, 0.96], width: 3.75, lift: 0 }
+const TALL = { cols: [-0.7, 0, 0.7], rows: [3.44, 2.82, 2.2, 1.58, 0.96], width: 2.35, lift: 0.45 }
+const useTall = () => useThree((s) => s.size.width / s.size.height < 0.85)
 const SHOWCASE = new THREE.Vector3(0, 1.7, -2.2)
 
 /* ------------------------------------------------------------------ */
@@ -70,10 +72,8 @@ const CAM_TARGET = new THREE.CatmullRomCurve3([
 const damp = (a: number, b: number, rate: number, dt: number) =>
   THREE.MathUtils.lerp(a, b, 1 - Math.exp(-rate * dt))
 
-function productPosition(index: number): [number, number, number] {
-  const row = Math.floor(index / COL_X.length)
-  const col = index % COL_X.length
-  return [COL_X[col], ROW_Y[row], DISPLAY_Z]
+function productPosition(index: number, { cols, rows }: typeof WIDE): [number, number, number] {
+  return [cols[index % cols.length], rows[Math.floor(index / cols.length)], DISPLAY_Z]
 }
 
 /* ------------------------------------------------------------------ */
@@ -228,6 +228,7 @@ function CameraController() {
   const viewing = useAppStore(isViewing)
   const { camera } = useThree()
   const smooth = useRef({ yaw: 0, pitch: 0 })
+  const layout = useTall() ? TALL : WIDE
 
   useEffect(() => {
     camera.position.copy(CAM_POS.getPoint(0))
@@ -235,6 +236,14 @@ function CameraController() {
   }, [camera])
 
   useFrame((_, delta) => {
+    // narrow screens zoom out until the shelves fit across; the close-up frames itself
+    const cam = camera as THREE.PerspectiveCamera
+    const across = 2 * 3.2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.aspect
+    const zoom = viewing ? 1 : Math.min(1, across / layout.width)
+    if (cam.zoom !== zoom) {
+      cam.zoom = zoom
+      cam.updateProjectionMatrix()
+    }
     // the close-up has its own fixed eye; the curtain fade hides the jump
     if (viewing) {
       camera.position.copy(VIEW_EYE)
@@ -257,7 +266,10 @@ function CameraController() {
     s.yaw = damp(s.yaw, look.yaw, 6, delta)
     s.pitch = damp(s.pitch, look.pitch, 6, delta)
     const target = CAM_TARGET.getPoint(t)
-    camera.position.copy(orbit(CAM_POS.getPoint(t), target, s.yaw, s.pitch))
+    const eye = CAM_POS.getPoint(t)
+    target.y += layout.lift * t
+    eye.y += layout.lift * t
+    camera.position.copy(orbit(eye, target, s.yaw, s.pitch))
     camera.lookAt(target)
   })
 
@@ -346,7 +358,7 @@ function Rise({ children }: { children: React.ReactNode }) {
     if (!g) return
     const s = span(progress(), 0.22, 0.72)
     g.visible = s > 0.001
-    g.position.y = (s - 1) * 3.4
+    g.position.y = (s - 1) * 4.6
   })
   return <group ref={group}>{children}</group>
 }
@@ -356,6 +368,9 @@ function Rise({ children }: { children: React.ReactNode }) {
 /* ------------------------------------------------------------------ */
 
 function Interior() {
+  const { cols, rows } = useTall() ? TALL : WIDE
+  const half = cols[cols.length - 1] + 0.39
+  const signY = rows[0] + 0.57
   const logo = useTexture('/brand/natural-beauty-lockup-black@4x.png', (t) => {
     t.colorSpace = THREE.SRGBColorSpace
     t.anisotropy = 8
@@ -368,31 +383,31 @@ function Interior() {
 
       {/* stone base */}
       <mesh position={[0, 0.2, DISPLAY_Z]}>
-        <boxGeometry args={[3.7, 0.4, 0.75]} />
+        <boxGeometry args={[half * 2 + 0.2, 0.4, 0.75]} />
         {stone}
       </mesh>
 
       {/* open shelves, no back panel */}
-      {ROW_Y.map((y) => (
+      {rows.map((y) => (
         <mesh key={y} position={[0, y - 0.405, DISPLAY_Z]}>
-          <boxGeometry args={[3.56, 0.035, 0.46]} />
+          <boxGeometry args={[half * 2 + 0.06, 0.035, 0.46]} />
           {stone}
         </mesh>
       ))}
 
-      {[-1.75, 1.75].flatMap((x) =>
+      {[-half, half].flatMap((x) =>
         [-0.2, 0.2].map((z) => (
-          <mesh key={`${x}-${z}`} position={[x, 1.6, DISPLAY_Z + z]}>
-            <cylinderGeometry args={[0.018, 0.018, 2.8, 16]} />
+          <mesh key={`${x}-${z}`} position={[x, (signY + 0.23) / 2 + 0.1, DISPLAY_Z + z]}>
+            <cylinderGeometry args={[0.018, 0.018, signY + 0.03, 16]} />
             {post}
           </mesh>
         )),
       )}
 
       {/* sign, readable from the front and the back */}
-      <group position={[0, 2.77, DISPLAY_Z]}>
+      <group position={[0, signY, DISPLAY_Z]}>
         <mesh>
-          <boxGeometry args={[3.56, 0.5, 0.05]} />
+          <boxGeometry args={[half * 2 + 0.06, 0.5, 0.05]} />
           {stone}
         </mesh>
         {[0, Math.PI].map((ry) => (
@@ -404,7 +419,7 @@ function Interior() {
       </group>
 
       {[1.2, -1.2].map((z) => (
-        <pointLight key={z} position={[0, 3.3, DISPLAY_Z + z]} color="#fff3e2" intensity={7} distance={7} />
+        <pointLight key={z} position={[0, signY + 0.53, DISPLAY_Z + z]} color="#fff3e2" intensity={7} distance={7} />
       ))}
     </group>
   )
@@ -555,6 +570,7 @@ function DisplayProduct({ product, index }: { product: NaturalProduct; index: nu
   const body = useRef<THREE.Group>(null)
   const arrive = useRef<THREE.Group>(null)
   const progress = useProgress()
+  const tall = useTall()
 
   useFrame((_, delta) => {
     const s = span(progress(), 0.45 + index * 0.022, 0.67 + index * 0.022)
@@ -569,7 +585,7 @@ function DisplayProduct({ product, index }: { product: NaturalProduct; index: nu
   })
 
   return (
-    <group position={productPosition(index)}>
+    <group position={productPosition(index, tall ? TALL : WIDE)}>
       <group
         ref={body}
         onPointerOver={(e) => {
@@ -589,11 +605,11 @@ function DisplayProduct({ product, index }: { product: NaturalProduct; index: nu
           </group>
         </group>
       </group>
-      <Billboard position={[0, -0.23, 0.12]}>
-        <Text fontSize={0.032} color="#2b2825" anchorX="center" anchorY="top" textAlign="center" maxWidth={0.6}>
+      <Billboard position={[0, tall ? -0.205 : -0.23, 0.12]}>
+        <Text fontSize={tall ? 0.038 : 0.032} color="#2b2825" anchorX="center" anchorY="top" textAlign="center" maxWidth={tall ? 0.68 : 0.64}>
           {product.name}
         </Text>
-        <Text position={[0, -0.095, 0]} fontSize={0.038} color="#7a5c22" anchorX="center">
+        <Text position={[0, tall ? -0.098 : -0.082, 0]} fontSize={tall ? 0.046 : 0.036} color="#7a5c22" anchorX="center" anchorY="top">
           ${product.price.toFixed(2)}
         </Text>
       </Billboard>
